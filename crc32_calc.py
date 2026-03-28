@@ -1,26 +1,28 @@
 #!/usr/bin/env python3
-"""CRC32 checksum calculator."""
-import sys, zlib
-
+"""crc32_calc - CRC32 checksum calculator."""
+import sys
+TABLE=[0]*256
+for i in range(256):
+    c=i
+    for _ in range(8):c=(c>>1)^0xEDB88320 if c&1 else c>>1
+    TABLE[i]=c
+def crc32(data):
+    if isinstance(data,str):data=data.encode()
+    crc=0xFFFFFFFF
+    for b in data:crc=TABLE[(crc^b)&0xFF]^(crc>>8)
+    return crc^0xFFFFFFFF
 def crc32_file(path):
-    crc = 0
-    with open(path, 'rb') as f:
-        for chunk in iter(lambda: f.read(65536), b''):
-            crc = zlib.crc32(chunk, crc)
-    return crc & 0xFFFFFFFF
-
-def crc32_text(text):
-    return zlib.crc32(text.encode()) & 0xFFFFFFFF
-
-if __name__ == '__main__':
-    if len(sys.argv) < 2: print("Usage: crc32_calc.py <file|text> [--text]"); sys.exit(1)
-    if '--text' in sys.argv:
-        text = ' '.join(a for a in sys.argv[1:] if a != '--text')
-        print(f"{crc32_text(text):08x}  (text)")
-    elif '--verify' in sys.argv:
-        expected = sys.argv[2].lower()
-        actual = f"{crc32_file(sys.argv[1]):08x}"
-        print(f"{'✓ MATCH' if actual == expected else '✗ MISMATCH'}: {actual} {'==' if actual==expected else '!='} {expected}")
+    crc=0xFFFFFFFF
+    with open(path,"rb") as f:
+        while True:
+            chunk=f.read(8192)
+            if not chunk:break
+            for b in chunk:crc=TABLE[(crc^b)&0xFF]^(crc>>8)
+    return crc^0xFFFFFFFF
+if __name__=="__main__":
+    if len(sys.argv)<2:print("Usage: crc32_calc.py <string|file> [--file]");sys.exit(1)
+    if "--file" in sys.argv:
+        for f in sys.argv[1:]:
+            if f!="--file":print(f"{crc32_file(f):08x}  {f}")
     else:
-        for path in sys.argv[1:]:
-            print(f"{crc32_file(path):08x}  {path}")
+        s=" ".join(sys.argv[1:]);print(f"{crc32(s):08x}")

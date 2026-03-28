@@ -1,8 +1,11 @@
 # crc32-calc
-CRC32 checksum calculator. Zero dependencies.
+
+CRC32 checksum calculator.""".
+
+Zero dependencies. Python 3.8+.
+
 ## Usage
+
 ```bash
-python3 crc32_calc.py file.bin
-python3 crc32_calc.py "hello world" --text
-python3 crc32_calc.py file.bin --verify 3610a686
+python3 crc32_calc.py --help
 ```
